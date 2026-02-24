@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wedding 2 - Undangan</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Sofyan & Pasangan</h1>
+        <p>Selamat datang di undangan pernikahan kami! Tinggalkan ucapanmu di bawah ini:</p>
+
+        <form id="formUcapan">
+            <input type="text" id="nama" placeholder="Nama Anda" required>
+            <textarea id="ucapan" placeholder="Tulis ucapan Anda..." required></textarea>
+            <button type="submit">Kirim</button>
+        </form>
+
+        <h2>Ucapan Tamu:</h2>
+        <ul id="daftarUcapan"></ul>
+    </div>
+
+    <script>
+        // Ganti URL API sesuai URL Railway/MySQL
+        const API_URL = "https://wedding2.up.railway.app/api/ucapan";
+
+        async function fetchUcapan() {
+            try {
+                const res = await fetch(API_URL);
+                const data = await res.json();
+                const list = document.getElementById('daftarUcapan');
+                list.innerHTML = '';
+                data.forEach(item => {
+                    const li = document.createElement('li');
+                    li.textContent = `${item.nama}: ${item.ucapan}`;
+                    list.appendChild(li);
+                });
+            } catch(err) {
+                console.error("Gagal fetch ucapan:", err);
+            }
+        }
+
+        document.getElementById('formUcapan').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const nama = document.getElementById('nama').value;
+            const ucapan = document.getElementById('ucapan').value;
+
+            try {
+                await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({nama, ucapan})
+                });
+                document.getElementById('formUcapan').reset();
+                fetchUcapan();
+            } catch(err) {
+                console.error("Gagal kirim ucapan:", err);
+            }
+        });
+
+        // Ambil ucapan saat halaman dibuka
+        fetchUcapan();
+    </script>
+</body>
+</html>
