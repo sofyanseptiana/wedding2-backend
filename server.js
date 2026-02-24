@@ -6,15 +6,17 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Koneksi MySQL pakai env variables Railway
+// Koneksi MySQL langsung ke Railway
 const db = mysql.createPool({
-    host: process.env.MYSQL_HOST,
-    user: process.env.MYSQL_USER,
-    password: process.env.MYSQL_PASSWORD,
-    database: process.env.MYSQL_DATABASE
+    host: "metro.proxy.rlwy.net",        // host Railway
+    user: "root",                         // username
+    password: "HZXgciZwOChVOWJHqqYknaKxCmmbmQPe", // password
+    database: "railway",                  // ganti sesuai nama database-mu
+    port: 46548,                          // port Railway
+    connectTimeout: 10000
 });
 
-// Ambil semua ucapan
+// Test route GET
 app.get('/api/ucapan', (req, res) => {
     db.query('SELECT * FROM ucapan ORDER BY id DESC', (err, results) => {
         if (err) return res.status(500).json({ error: err.message });
@@ -22,7 +24,7 @@ app.get('/api/ucapan', (req, res) => {
     });
 });
 
-// Tambah ucapan baru
+// Test route POST
 app.post('/api/ucapan', (req, res) => {
     const { nama, ucapan } = req.body;
     db.query('INSERT INTO ucapan (nama, ucapan) VALUES (?, ?)', [nama, ucapan], (err) => {
